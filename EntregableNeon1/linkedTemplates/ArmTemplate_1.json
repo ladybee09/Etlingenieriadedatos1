@@ -262,7 +262,8 @@
 											"name": "Garage Cond"
 										}
 									}
-								]
+								],
+								"mapComplexValuesToString": false
 							}
 						},
 						"inputs": [
