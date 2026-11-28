@@ -358,4 +358,26 @@ El universo de propiedades se define sobre las **2,930 propiedades únicas** ide
 - **Cardinalidad antes y después:** Antes de la agregación, `floordetail` presenta cardinalidad `1:N` respecto a `pid` (4,182 registros desagregados por piso para 2,930 `pid` únicos); después de ejecutar `aggregateflordetail`, la cardinalidad pasa a `1:1` (2,930 filas consolidadas, una por `pid`).
 - **Comparación de una muestra de `PID` con la fuente:** Al contrastar propiedades de múltiples niveles en la tabla origen `floordetail` frente a la salida de `aggregateflordetail` mediante la vista previa de datos, se verifica que los valores individuales de dormitorios y baños registrados por piso se suman exactamente en un único registro por `pid` sin duplicar ni omitir propiedades.
 
+### 5.3 Fecha de venta
 
+- **Tipo de dato original:** Campo `Sale Date` proveniente de `saleproperty` (que al evaluarse dinámicamente en el flujo de datos mediante `byName('Sale Date')` se convierte explícitamente a tipo temporal para extraer sus componentes).
+- **Funciones utilizadas:**
+  - **Mes (`MoSold`):** `month(toTimestamp(byName('Sale Date')))`, convirtiendo el valor a marca de tiempo (`toTimestamp`) y extrayendo el número de mes (`month`).
+  - **Año (`YrSold`):** `year(toDate(byName('Sale Date')))`, convirtiendo el valor a fecha (`toDate`) y extrayendo el año (`year`).
+- **Comprobación contra registros de la fuente:** Se contrastaron registros de la fuente `saleproperty` frente a los valores derivados de `MoSold` y `YrSold` (mediante vista previa de datos y validación de registros), verificando que el mes y el año extraídos coinciden con la fecha de venta original de cada propiedad sin desfasajes ni pérdidas de registros.
+
+### 5.4 Fecha de remodelación
+
+- **Detección de ausencia y sustitución:** En *Columnas Derivada* (`YearRemodAdd`) se evalúa si `Year Remod/Add` está ausente o nulo mediante `isNull(byName('Year Remod/Add'))`[span_1]. Cuando es nulo, se sustituye por el año de construcción mediante `byName('Year Built')`; en caso contrario, se conserva `byName('Year Remod/Add'): `iif(isNull(byName('Year Remod/Add')), byName('Year Built'), byName('Year Remod/Add')).
+- **Evidencia:** Se documenta la regla condicional implementada en el Generador de expresiones de flujo de datos de Azure Data Factory para distinguir la rama cuando el valor de remodelación es nulo y se sustituye por `Year Built`, frente a la rama en la que se conserva el valor presente en `Year Remod/Add`.
+
+![Expresión de columna derivada YearRemodAdd en Azure Data Factory](docs/Capturas_de_pantalla/Año_remodelacion.png)
+
+
+### 5.5 Variables de calidad y catálogos
+
+- **Tabla de referencia:** Se emplean las tablas de catálogo de PostgreSQL en Neon (`mssubclass` con 16 registros, `mszoning` con 8 registros y `typequality` con 5 registros) para homologar códigos/identificadores de clasificación y escalas de calidad o condición.
+- **Campos de unión:** Los cruces se realizan relacionando el código o identificador de cada catálogo (`code` / `id`) con su atributo correspondiente en las tablas de propiedades/características, manteniendo `PID` / `pid` como identificador de la propiedad en el flujo integrado.
+- **Cardinalidad:** La relación entre el universo de propiedades (`2,930` `PID` únicos) y cada tabla de referencia es `N:1` (múltiples propiedades pueden apuntar a un mismo código de catálogo).
+- **Tratamiento de códigos sin correspondencia:** Se verificó previamente que no existieran códigos huérfanos sin correspondencia en los catálogos, y se utilizan uniones por la izquierda (`LEFT JOIN`) para que, ante cualquier código ausente o no mapeado, se conserve la fila de la propiedad en el universo de `2,930` `PID` sin perder registros ni duplicarlos.
+- **Comprobación por `PID`:** Se revisaron registros específicos por `PID` contrastando el código o identificador original frente al valor estandarizado obtenido tras el cruce con la tabla de referencia, confirmando la correspondencia exacta por propiedad y la preservación del conteo total de `2,930` `PID`.
