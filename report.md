@@ -17,3 +17,15 @@ El conjunto de datos inmobiliario de Ames, Iowa, se encuentra fragmentado en tre
 
 ### Objetivo
 Construir y validar un flujo de extracción, transformación y carga (ETL) en **Azure Data Factory** que integre, consolide y transforme los registros provenientes del archivo `AmesProperty.csv`, las tablas relacionales en **PostgreSQL (Neon)** y las colecciones documentales en **MongoDB Atlas** mediante la llave de identificación `PID`, garantizando la conservación de una única fila por propiedad y la generación verificada de los **81 campos** exigidos en el archivo de salida `salida.csv.
+
+## 3. Fuentes de datos y exploración
+
+Se presenta el inventario de fuentes.
+
+### 3.1 Exploración de `AmesProperty.csv`
+
+Se inspeccionó el archivo `sources/AmesProperty.csv` mediante un script en Python (`pandas`), obteniendo las siguientes características observadas:
+
+* **Estructura y formato:** Cuenta con **2,930 filas** (sin contar el encabezado) y **19 columnas**, delimitadas por punto y coma (`;`), con codificación **UTF-8** y terminación de línea `CRLF`.
+* **Comportamiento de `PID`:** La columna `PID` tiene tipo de dato `int64`, presenta **2,930 valores únicos** (sin registros duplicados) y **0 valores nulos**, lo que indica una correspondencia directa de un registro por propiedad en esta fuente.
+* **Columnas incluidas (19):** `PID`, `Lot Frontage`, `Lot Area`, `Street`, `Alley`, `Lot Shape`, `Land Contour`, `Utilities`, `Lot Config`, `Land Slope`, `Neighborhood`, `Condition 1`, `Condition 2`, `Bldg Type`, `House Style`, `Overall Qual`, `Overall Cond`, `Year Built` y `Year Remod/Add`.
