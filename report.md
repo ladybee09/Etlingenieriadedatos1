@@ -286,8 +286,8 @@ Como se observa en la muestra, cada inmueble tiene registros separados por nivel
 #### Hallazgos que modificaron el diseño del ETL
 
 - **Preservación del universo mediante `LEFT JOIN`:** Dado que las colecciones de MongoDB (`garage`, `pool`, `bsmt`, `misc`) tienen cobertura parcial respecto a las 2,930 propiedades (`0.44%` a `97.30%`), el diseño del flujo exige uniones externas por la izquierda (`LEFT JOIN`) tomando como eje los 2,930 `PID` base para evitar descartar viviendas que carecen de piscina, garaje, sótano o características misceláneas.
-- **Pre-agregación obligatoria de `floordetail` (`1:N`):** Al comprobar que `floordetail` contiene 4,182 registros desagregados por piso para 2,930 `pid` únicos, fue necesario agregar previamente por `pid` (`SUM` de habitaciones y baños) antes del cruce principal para mantener la granularidad `1:1` de `salida.csv`.
-- **Homologación de tipos y nombres de llave (`PID` vs. `pid`):** En PostgreSQL la llave se almacena como `pid` (`bigint`) en minúsculas, mientras que en MongoDB figura como `PID` en formato extendido (`$numberLong`), lo que obligó a normalizar el nombre y el tipo entero de la llave antes de ejecutar los cruces.
+- **Agregación obligatoria de `floordetail` (`1:N`):** Al comprobar que `floordetail` contiene 4,182 registros desagregados por piso para 2,930 `pid` únicos, fue necesario agregar previamente por `pid` (`SUM` de habitaciones y baños) antes del cruce principal para mantener la granularidad `1:1` de `salida.csv`.
+- **Homologación de tipos de llave:** Venian en formatos diferentes, como el amesproerty el cual se cambió antes de ejecutar los cruces.
 - **Tratamiento diferenciado de ausencias y ceros:** Distinguir entre documento ausente en MongoDB (propiedad sin esa instalación), campo ausente/nulo y `0` válido permitió definir reglas explícitas de imputación o valores por defecto sin confundir ausencia estructural con falta de medición.
 
 ## 4. Diseño de la integración
@@ -312,3 +312,50 @@ El universo de propiedades se define sobre las **2,930 propiedades únicas** ide
 | 2 | Resultado paso 1 (`2,930`) | `floordetail` (`4,182`) | Agregación por `pid` (totales de habitaciones y baños) | `LEFT JOIN` (`1:1` tras agregar) | `PID` = `pid` | `2,930` -> `2,930` | Evita multiplicar filas por piso (`1:N`) y aporta totales por inmueble[span_25](start_span)[span_25](end_span)[span_26](start_span)[span_26](end_span). |
 | 3 | Resultado paso 2 (`2,930`) | Catálogos (`mssubclass`, `mszoning`, `typequality`) | Validación de códigos y llaves (`0` huérfanos) | `LEFT JOIN` (`N:1`) | Código / ID | `2,930` -> `2,930` | Añade descripciones estandarizadas sin perder filas[span_27](start_span)[span_27](end_span)[span_28](start_span)[span_28](end_span). |
 | 4 | Resultado paso 3 (`2,930`) | `garage` (`2,773`), `bsmt` (`2,851`), `misc` (`106`), `pool` (`13`) | Normalización de `PID` (`$numberLong` a entero) y validación de `0` duplicados | `LEFT JOIN` (`1:0..1`) | `PID` | `2,930` -> `2,930` | Conserva propiedades sin esos elementos y evita descartar registros por cobertura parcial[span_29](start_span)[span_29](end_span)[span_30](start_span)[span_30](end_span). |
+
+## 5. Transformaciones
+
+### Regla 1: Consolidación de distribución interna por propiedad (`1:N` a `1:1`)
+- **Origen:** Tabla `floordetail` (4,182 filas, llave compuesta `(pid, "Floor")`) en PostgreSQL (Neon).
+- **Operación:** Agrupación por `pid` sumando habitaciones (`bedrooms`), baños completos (`Full Bath`) y medios baños (`Half Bath`) para obtener totales por propiedad.
+- **Tratamiento de faltantes:** Si una propiedad no tiene registros en `floordetail` o presenta faltantes en los conteos de pisos/baños, se asigna `0` en la métrica consolidada sin eliminar la vivienda del universo.
+- **Resultado esperado:** Una fila por `pid` con los totales consolidados de dormitorios y baños, manteniendo el universo de 2,930 propiedades.
+- **Validación:** Verificación de `0` filas duplicadas por `pid` tras la agregación y conservación de las 2,930 propiedades únicas.
+
+### Regla 2: Estandarización de catálogos maestros (`N:1`)
+- **Origen:** Tablas `mssubclass` (16 filas), `mszoning` (8 filas) y `typequality` (5 filas) en PostgreSQL (Neon), referenciadas desde `amesdbtemp`.
+- **Operación:** Cruce por código/identificador (`code` / `id`) para enriquecer las clasificaciones y escalas de calidad/condición con sus descripciones normalizadas.
+- **Tratamiento de faltantes:** Los valores nulos o ausentes en atributos opcionales de acabados/calidad se conservan como nulos o categoría no informada sin descartar filas.
+- **Resultado esperado:** Atributos descriptivos consistentes y estandarizados asociados a cada propiedad sin alterar el conteo de 2,930 filas.
+- **Validación:** Comprobación de `0` registros sin correspondencia (`sin_mssubclass = 0`, `sin_mszoning = 0`) y `0` duplicados en las llaves de catálogo.
+
+### Regla 3: Normalización de llave y tipos en colecciones de MongoDB (`garage`, `pool`, `bsmt`, `misc`)
+- **Origen:** Colecciones `garage` (2,773 docs), `pool` (13 docs), `bsmt` (2,851 docs) y `misc` (106 docs) en MongoDB Atlas (`sources/mongoCollections`).
+- **Operación:** Extracción y conversión de `PID` (desde `$numberLong` / entero largo) para homologarlo con `pid` del modelo base, y selección de atributos relevantes de garaje, piscina, sótano y elementos misceláneos.
+- **Tratamiento de faltantes:** Se distingue entre documento ausente en la colección (propiedad sin ese elemento, conservada mediante `LEFT JOIN`), campo ausente o `null` en el documento, y `0` válido (por ejemplo, áreas o conteos en cero).
+- **Resultado esperado:** Atributos de `garage`, `pool`, `bsmt` y `misc` alineados por `PID` sobre el universo de 2,930 propiedades, sin multiplicar ni perder inmuebles.
+- **Validación:** Comprobación de `0` `PID` duplicados y `0` documentos sin `PID` en cada colección, más verificación de cobertura (`2,773/2,930` en `garage`, `13/2,930` en `pool`, `2,851/2,930` en `bsmt` y `106/2,930` en `misc`).
+
+### Regla 4: Integración final hacia el conjunto de salida (`salida.csv`)
+- **Origen:** Universo base de 2,930 propiedades integrado con `saleproperty`, `floordetail` agregado, catálogos relacionales y colecciones de MongoDB.
+- **Operación:** Unión secuencial mediante `LEFT JOIN` por `PID` y consolidación de las columnas requeridas para la salida analítica.
+- **Tratamiento de faltantes:** Preservación de todas las filas de la tabla izquierda (`2,930` propiedades) aunque no exista coincidencia en colecciones de cobertura parcial o en campos opcionales.
+- **Resultado esperado:** Conjunto integrado con 2,930 filas (`1:1` por `PID`) y los campos definidos de propiedades, venta, distribución, catálogos y características complementarias.
+- **Validación:** Conteo final de 2,930 registros, `0` `PID` duplicados en la salida y cotejo de `PID` únicos antes y después del ensamblaje.
+
+### 5.1 Área habitable
+
+- **Campos de entrada:** `1st Flr SF`, `2nd Flr SF` y `Low Qual Fin SF`.
+- **Expresión utilizada en ADF:** `{1st Flr SF}+{2nd Flr SF}+{Low Qual Fin SF}` (en *Columnas Derivada* -> `GrLivArea`).
+- **Tratamiento de valores no numéricos o ausentes:** Se evalúan los valores nulos, faltantes o no numéricos en cada campo de área de piso para evitar resultados inconsistentes o pérdidas de información al sumar, aplicando manejo de nulos/ceros según corresponda en el flujo.
+- **Comprobación por fila:** Se valida registro a registro (por `PID`) que el valor de `GrLivArea` corresponda exactamente a la suma de `1st Flr SF`, `2nd Flr SF` y `Low Qual Fin SF` de esa propiedad, y no únicamente mediante un promedio o total agregado del conjunto de datos.
+
+### 5.2 Habitaciones y baños
+
+- **Campos agregados:** `Bedrooms` (a partir de `bedrooms`), `Full Bath` (a partir de `Full Bath`) y `Half Bath` (a partir de `Half Bath`), agrupados por `pid` en la transformación `aggregateflordetail` dentro de `dataflowSalida final`.
+- **Función empleada:** Suma (`sum(bedrooms)`, `sum({Full Bath})` y `sum({Half Bath})`.
+- **Momento en que se ejecuta la agregación:** Se ejecuta directamente sobre la secuencia entrante `floordetail` (seguida de `selectflordetail`) **antes** de realizar el `LEFT JOIN` contra `amesdbtemp` y las demás fuentes, evitando que la granularidad por piso multiplique las filas del universo de propiedades.
+- **Cardinalidad antes y después:** Antes de la agregación, `floordetail` presenta cardinalidad `1:N` respecto a `pid` (4,182 registros desagregados por piso para 2,930 `pid` únicos); después de ejecutar `aggregateflordetail`, la cardinalidad pasa a `1:1` (2,930 filas consolidadas, una por `pid`).
+- **Comparación de una muestra de `PID` con la fuente:** Al contrastar propiedades de múltiples niveles en la tabla origen `floordetail` frente a la salida de `aggregateflordetail` mediante la vista previa de datos, se verifica que los valores individuales de dormitorios y baños registrados por piso se suman exactamente en un único registro por `pid` sin duplicar ni omitir propiedades.
+
+
