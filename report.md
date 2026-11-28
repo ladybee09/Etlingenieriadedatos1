@@ -381,3 +381,15 @@ El universo de propiedades se define sobre las **2,930 propiedades únicas** ide
 - **Cardinalidad:** La relación entre el universo de propiedades (`2,930` `PID` únicos) y cada tabla de referencia es `N:1` (múltiples propiedades pueden apuntar a un mismo código de catálogo).
 - **Tratamiento de códigos sin correspondencia:** Se verificó previamente que no existieran códigos huérfanos sin correspondencia en los catálogos, y se utilizan uniones por la izquierda (`LEFT JOIN`) para que, ante cualquier código ausente o no mapeado, se conserve la fila de la propiedad en el universo de `2,930` `PID` sin perder registros ni duplicarlos.
 - **Comprobación por `PID`:** Se revisaron registros específicos por `PID` contrastando el código o identificador original frente al valor estandarizado obtenido tras el cruce con la tabla de referencia, confirmando la correspondencia exacta por propiedad y la preservación del conteo total de `2,930` `PID`.
+
+### 5.6 Datos ausentes de MongoDB
+
+- **Regla general para variables cualitativas y numéricas:** En la transformación `transformaciondenulos` (*Columnas Derivada*), las variables cualitativas ausentes o nulas (como `Bsmt Cond`) se asignan a `'NA'` mediante `iif(isNull({Bsmt Cond}), toString('NA'), toString({Bsmt Cond})), mientras que las variables numéricas ausentes o nulas (como `GrLivArea` y campos de áreas/capacidades/años asociados) se asignan a `'0'` mediante `iif(isNull(<campo>), toString('0'), toString(<campo>)).
+- **Cuando falta el documento completo:** Dado que las colecciones de MongoDB tienen cobertura parcial respecto a las 2,930 propiedades, el `LEFT JOIN` sobre `PID` deja sin coincidencia a las propiedades sin ese elemento; en esos casos, los campos cualitativos toman `'NA'` y los numéricos toman `'0'`, conservando las 2,930 propiedades en el universo integrado.
+- **Cuando falta un campo dentro de un documento existente:** Si la propiedad tiene documento pero omite un campo o viene nulo (`isNull(...)` verdadero), se aplica `'NA'` en cualitativos o `'0'` en numéricos, sin perder el resto de atributos presentes.
+- **Conservación de un `0` originalmente válido:** Cuando el campo ya contiene un cero o un valor presente (`isNull(...)` falso), la expresión `iif` toma la rama falsa y conserva el valor original sin alterarlo ni confundirlo con un fallo del flujo.
+
+![Regla de nulos para variable cualitativa Bsmt Cond en transformaciondenulos](docs/Capturas_de_pantalla/nulos_faltantes_1.png)
+![Regla de nulos para variable numérica GrLivArea en transformaciondenulos](docs/Capturas_de_pantalla/nulos_faltantes_2.png)
+
+
