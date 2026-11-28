@@ -1,12 +1,12 @@
 # Proyecto Ames de Ingeniería de Datos I
 
-Este repositorio corresponde al proyecto de la Unidad 4 de **Ingeniería de Datos I** para el equipo **Los Constantes**.
+Este repositorio corresponde al proyecto de la Unidad 4 de **Ingeniería de Datos I** para el equipo **Risk**.
 
 El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que integra información de un archivo CSV, una base PostgreSQL en Neon y colecciones de MongoDB Atlas. El resultado requerido es `salida.csv`, con una fila por propiedad y los 81 campos establecidos en el enunciado.
 
 ## Información del equipo
 
-- **Nombre del equipo:** `Los Constantes`
+- **Nombre del equipo:** `Risk`
 - **Estado del proyecto:** `En desarrollo`
 
 | Integrante | Usuario de GitHub |
