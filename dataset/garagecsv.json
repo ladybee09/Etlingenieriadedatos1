@@ -10,7 +10,7 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobStorageLocation",
-				"fileName": "garage",
+				"fileName": "garage.csv",
 				"container": "amesdata"
 			},
 			"columnDelimiter": ",",
