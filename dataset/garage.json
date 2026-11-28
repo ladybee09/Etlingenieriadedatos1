@@ -1,16 +1,24 @@
 {
-	"name": "garage",
+	"name": "garagecsv",
 	"properties": {
 		"linkedServiceName": {
-			"referenceName": "MongoConn",
+			"referenceName": "amesproperty",
 			"type": "LinkedServiceReference"
 		},
 		"annotations": [],
-		"type": "MongoDbAtlasCollection",
-		"schema": [],
+		"type": "DelimitedText",
 		"typeProperties": {
-			"collection": "garage"
-		}
+			"location": {
+				"type": "AzureBlobStorageLocation",
+				"fileName": "garage.csv",
+				"container": "amesdata"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": []
 	},
 	"type": "Microsoft.DataFactory/factories/datasets"
 }
