@@ -172,14 +172,14 @@
 						},
 						"inputs": [
 							{
-								"referenceName": "garage",
+								"referenceName": "garag",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
 						],
 						"outputs": [
 							{
-								"referenceName": "garagecsv",
+								"referenceName": "garage",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -511,8 +511,8 @@
 				"lastPublishTime": "2026-11-26T01:55:42Z"
 			},
 			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/garag')]",
 				"[concat(variables('factoryId'), '/datasets/garage')]",
-				"[concat(variables('factoryId'), '/datasets/garagecsv')]",
 				"[concat(variables('factoryId'), '/datasets/pool')]",
 				"[concat(variables('factoryId'), '/datasets/poolcsv')]",
 				"[concat(variables('factoryId'), '/datasets/bsmt')]",
@@ -1186,7 +1186,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/garage')]",
+			"name": "[concat(parameters('factoryName'), '/garag')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1206,7 +1206,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/garagecsv')]",
+			"name": "[concat(parameters('factoryName'), '/garage')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1732,7 +1732,7 @@
 						},
 						{
 							"dataset": {
-								"referenceName": "garagecsv",
+								"referenceName": "garage",
 								"type": "DatasetReference"
 							},
 							"name": "garage"
@@ -2336,7 +2336,7 @@
 				"[concat(variables('factoryId'), '/datasets/floordetail')]",
 				"[concat(variables('factoryId'), '/datasets/amesdbtemp')]",
 				"[concat(variables('factoryId'), '/datasets/saleproperty')]",
-				"[concat(variables('factoryId'), '/datasets/garagecsv')]",
+				"[concat(variables('factoryId'), '/datasets/garage')]",
 				"[concat(variables('factoryId'), '/datasets/poolcsv')]",
 				"[concat(variables('factoryId'), '/datasets/bsmtcsv')]",
 				"[concat(variables('factoryId'), '/datasets/misccsv')]",

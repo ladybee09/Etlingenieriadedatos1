@@ -268,14 +268,14 @@
 						},
 						"inputs": [
 							{
-								"referenceName": "garage",
+								"referenceName": "garag",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
 						],
 						"outputs": [
 							{
-								"referenceName": "garagecsv",
+								"referenceName": "garage",
 								"type": "DatasetReference",
 								"parameters": {}
 							}
@@ -768,7 +768,7 @@
 						},
 						{
 							"dataset": {
-								"referenceName": "garagecsv",
+								"referenceName": "garage",
 								"type": "DatasetReference"
 							},
 							"name": "garage"
