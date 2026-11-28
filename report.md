@@ -503,7 +503,6 @@ El universo de propiedades se define sobre las **2,930 propiedades únicas** ide
 [4] MongoDB Documentation, *"MongoDB Atlas documentation."* [En línea]. Disponible en: https://www.mongodb.com/docs/atlas/
 [5] The pandas development team, *"pandas documentation."* [En línea]. Disponible en: https://pandas.pydata.org/docs/
 
-
 ### Anexos
 
 - **Anexo A — Insumos y scripts de respaldo en el repositorio:** Archivos ubicados en `sources/`, incluyendo `scriptAmesDB.sql`, los scripts en `scriptDatos/` (`amesdbtemp.sql`, `floordetail.sql`, `mssubclass.sql`, `mszoning.sql`, `saleproperty.sql`, `typequality.sql`), las colecciones en `mongoCollections/` (`test.bsmt.json`, `test.garage.json`, `test.misc.json`, `test.pool.json`), `AmesProperty.csv` y `Modelos.pdf`.
