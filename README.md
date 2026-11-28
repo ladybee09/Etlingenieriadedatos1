@@ -6,8 +6,6 @@ El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que i
 
 ## Información del equipo
 
-
-
 - **Nombre del equipo:** `Los Constantes`
 - **Estado del proyecto:** `En desarrollo`
 
@@ -16,11 +14,9 @@ El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que i
 | Leidy Milena Rosales Jurado | [@ladybee09](https://github.com/ladybee09) |
 | Juan Pablo Vasquez Acosta | [@juacosta12-collab](https://github.com/juacosta12-collab) |
 
-
 ## Objetivo
 
 Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PID` las fuentes entregadas, aplique las transformaciones definidas en el enunciado y produzca una salida validable con una fila por propiedad.
-
 
 ## Fuentes y tecnologías
 
@@ -31,7 +27,6 @@ Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PI
 | MongoDB Atlas | Colecciones `garage`, `pool`, `bsmt` y `misc` |
 | Azure Data Factory | Orquestación e implementación del ETL |
 | Jupyter y Python | Validación de `salida.csv` |
-
 
 ## Salida esperada
 
@@ -45,8 +40,6 @@ El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del e
 - uso de `NA` y `0` como únicos marcadores permitidos para valores ausentes, según corresponda;
 - aplicación y validación de las transformaciones obligatorias.
 
-
-
 ## Estructura del repositorio
 
 | Ruta | Contenido esperado |
@@ -58,8 +51,6 @@ El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del e
 | `docs/` | Guías para el reporte, la presentación y el uso del repositorio |
 | `report.md` | Reporte del proyecto |
 | `README.md` | Presentación general y acceso a los entregables |
-
-
 
 ## Entregables
 
