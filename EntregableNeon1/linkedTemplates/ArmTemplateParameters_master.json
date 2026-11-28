@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "EntregableNeon1"
+		},
+		"BlobStorage_Conn_connectionString": {
+			"value": ""
+		},
+		"ClientesPostgreSQL_password": {
+			"value": ""
+		},
+		"MongoConn_connectionString": {
+			"value": ""
+		},
+		"NeonConn_connectionString": {
+			"value": ""
+		},
+		"amesproperty_connectionString": {
+			"value": ""
+		},
+		"ClientesPostgreSQL_properties_typeProperties_server": {
+			"value": "ep-super-fire-a8k4kvnt-pooler.eastus2.azure.neon.tech"
+		},
+		"ClientesPostgreSQL_properties_typeProperties_database": {
+			"value": "neondb"
+		},
+		"ClientesPostgreSQL_properties_typeProperties_username": {
+			"value": "user_practica_etl1"
+		},
+		"MongoConn_properties_typeProperties_database": {
+			"value": "test"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}

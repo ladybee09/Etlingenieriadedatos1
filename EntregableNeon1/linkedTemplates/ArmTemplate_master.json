@@ -1,0 +1,125 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nombre de instancia de Data Factory",
+			"defaultValue": "EntregableNeon1"
+		},
+		"BlobStorage_Conn_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"BlobStorage_Conn\""
+		},
+		"ClientesPostgreSQL_password": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"password\"de \"ClientesPostgreSQL\""
+		},
+		"MongoConn_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"MongoConn\""
+		},
+		"NeonConn_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"NeonConn\""
+		},
+		"amesproperty_connectionString": {
+			"type": "secureString",
+			"metadata": "Cadena protegida para \"connectionString\"de \"amesproperty\""
+		},
+		"ClientesPostgreSQL_properties_typeProperties_server": {
+			"type": "string",
+			"defaultValue": "ep-super-fire-a8k4kvnt-pooler.eastus2.azure.neon.tech"
+		},
+		"ClientesPostgreSQL_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "neondb"
+		},
+		"ClientesPostgreSQL_properties_typeProperties_username": {
+			"type": "string",
+			"defaultValue": "user_practica_etl1"
+		},
+		"MongoConn_properties_typeProperties_database": {
+			"type": "string",
+			"defaultValue": "test"
+		},
+		"containerUri": {
+			"type": "string",
+			"metadata": "URI de la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas."
+		},
+		"containerSasToken": {
+			"type": "string",
+			"metadata": "Token de SAS para la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "EntregableNeon1_ArmTemplate_0",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					},
+					"BlobStorage_Conn_connectionString": {
+						"value": "[parameters('BlobStorage_Conn_connectionString')]"
+					},
+					"ClientesPostgreSQL_password": {
+						"value": "[parameters('ClientesPostgreSQL_password')]"
+					},
+					"MongoConn_connectionString": {
+						"value": "[parameters('MongoConn_connectionString')]"
+					},
+					"NeonConn_connectionString": {
+						"value": "[parameters('NeonConn_connectionString')]"
+					},
+					"amesproperty_connectionString": {
+						"value": "[parameters('amesproperty_connectionString')]"
+					},
+					"ClientesPostgreSQL_properties_typeProperties_server": {
+						"value": "[parameters('ClientesPostgreSQL_properties_typeProperties_server')]"
+					},
+					"ClientesPostgreSQL_properties_typeProperties_database": {
+						"value": "[parameters('ClientesPostgreSQL_properties_typeProperties_database')]"
+					},
+					"ClientesPostgreSQL_properties_typeProperties_username": {
+						"value": "[parameters('ClientesPostgreSQL_properties_typeProperties_username')]"
+					},
+					"MongoConn_properties_typeProperties_database": {
+						"value": "[parameters('MongoConn_properties_typeProperties_database')]"
+					}
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "EntregableNeon1_ArmTemplate_1",
+			"type": "Microsoft.Resources/deployments",
+			"apiVersion": "2024-03-01",
+			"properties": {
+				"mode": "incremental",
+				"templateLink": {
+					"uri": "[concat(parameters('containerUri'), '/ArmTemplate_1.json', parameters('containerSasToken'))]",
+					"contentVersion": "1.0.0.0"
+				},
+				"parameters": {
+					"factoryName": {
+						"value": "[parameters('factoryName')]"
+					}
+				}
+			},
+			"dependsOn": [
+				"[resourceId('Microsoft.Resources/deployments', 'EntregableNeon1_ArmTemplate_0')]"
+			]
+		}
+	]
+}
