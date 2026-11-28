@@ -69,6 +69,9 @@
 						"type": "DatasetReference"
 					},
 					"name": "Receptor"
+				},
+				{
+					"name": "sinkgarage"
 				}
 			],
 			"transformations": [
@@ -215,19 +218,7 @@
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
 				"     format: 'table') ~> saleproperty",
-				"source(output(",
-				"          {$oid} as string,",
-				"          {Order_$numberLong} as short,",
-				"          {PID_$numberLong} as integer,",
-				"          {Garage Type} as string,",
-				"          {Garage Yr Blt_$numberLong} as short,",
-				"          {Garage Finish} as string,",
-				"          {Garage Cars_$numberLong} as short,",
-				"          {Garage Area_$numberLong} as short,",
-				"          {Garage Qual} as string,",
-				"          {Garage Cond} as string",
-				"     ),",
-				"     allowSchemaDrift: true,",
+				"source(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false) ~> garage",
 				"source(output(",
@@ -630,7 +621,11 @@
 				"selectfinal sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> Receptor"
+				"     skipDuplicateMapOutputs: true) ~> Receptor",
+				"selectgarage sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> sinkgarage"
 			]
 		}
 	}
