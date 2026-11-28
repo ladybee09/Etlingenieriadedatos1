@@ -16,11 +16,11 @@ El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que i
 | Leidy Milena Rosales Jurado | [@ladybee09](https://github.com/ladybee09) |
 | Juan Pablo Vasquez Acosta | [@juacosta12-collab](https://github.com/juacosta12-collab) |
 
+
 ## Objetivo
 
 Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PID` las fuentes entregadas, aplique las transformaciones definidas en el enunciado y produzca una salida validable con una fila por propiedad.
 
-El equipo debe ampliar este objetivo en el reporte y relacionarlo con las decisiones de integración, las comprobaciones realizadas y los resultados observados.
 
 ## Fuentes y tecnologías
 
@@ -32,7 +32,6 @@ El equipo debe ampliar este objetivo en el reporte y relacionarlo con las decisi
 | Azure Data Factory | Orquestación e implementación del ETL |
 | Jupyter y Python | Validación de `salida.csv` |
 
-No publiquen credenciales, tokens ni cadenas de conexión de estas plataformas.
 
 ## Salida esperada
 
@@ -46,7 +45,7 @@ El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del e
 - uso de `NA` y `0` como únicos marcadores permitidos para valores ausentes, según corresponda;
 - aplicación y validación de las transformaciones obligatorias.
 
-Las cifras observadas deben provenir de la ejecución del equipo. No deben copiarse conteos de referencia como si fueran resultados propios.
+
 
 ## Estructura del repositorio
 
@@ -60,7 +59,7 @@ Las cifras observadas deben provenir de la ejecución del equipo. No deben copia
 | `report.md` | Reporte del proyecto |
 | `README.md` | Presentación general y acceso a los entregables |
 
-No sobrescriban, renombren ni eliminen las fuentes originales sin una justificación explícita.
+
 
 ## Entregables
 
