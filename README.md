@@ -16,7 +16,7 @@ El proyecto consiste en construir en **Azure Data Factory** un proceso ETL que i
 
 ## Objetivo
 
-Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PID` las fuentes entregadas, aplique las transformaciones definidas en el enunciado y produzca una salida validable con una fila por propiedad.
+Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PID` las fuentes entregadas, aplicar transformaciones definidas y producir una salida validable con una fila por propiedad.
 
 ## Fuentes y tecnologías
 
@@ -30,12 +30,12 @@ Construir un pipeline ETL en Azure Data Factory que investigue e integre por `PI
 
 ## Salida esperada
 
-El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del enunciado. Entre las comprobaciones principales se encuentran:
+El archivo final esta guardado como `out/salida.csv`. Entre las comprobaciones principales se encuentran:
 
 - una fila por propiedad;
 - 81 campos en el orden solicitado;
 - unicidad y cobertura de `PID`;
-- uso consistente de camel case, snake case o kebab case, sin espacios;
+- uso de camel case, snake case o kebab case, sin espacios;
 - conservación de `PID`, `MS` y `QC` en mayúsculas;
 - uso de `NA` y `0` como únicos marcadores permitidos para valores ausentes, según corresponda;
 - aplicación y validación de las transformaciones obligatorias.
@@ -70,27 +70,23 @@ El archivo final debe guardarse como `out/salida.csv` y cumplir las reglas del e
 
 ## Trabajo en equipo
 
-Para reducir conflictos durante este primer proyecto:
+Para reducir conflictos durante el proyecto:
 
-1. acuerden quién editará cada archivo;
-2. sincronicen el repositorio antes de comenzar;
-3. eviten que dos personas modifiquen simultáneamente el mismo archivo;
-4. revisen los cambios en GitHub Desktop antes de guardarlos;
-5. publiquen los cambios y avisen al equipo cuando terminen.
-
-Cada integrante debe trabajar desde su propia cuenta de GitHub. Los notebooks, documentos, imágenes y otros archivos binarios requieren especial coordinación porque no se combinan fácilmente.
+1. Se acordó una persona para editar cada archivo;
+2. Se sincronizó el repositorio antes de comenzar;
+3. Se evitó que dos personas modificaran simultáneamente el mismo archivo;
+4. Se revisaron los cambios en GitHub Desktop antes de guardarlos;
+5. Se publicaron los cambios avisos al equipo al terminar.
 
 ## Seguridad
 
-Nunca incluyan en el repositorio:
+No se incluyó en el repositorio:
 
 - contraseñas o tokens;
 - cadenas de conexión de Neon, MongoDB Atlas o Azure;
 - archivos `.env` con valores reales;
 - capturas de pantalla con información de acceso;
 - rutas personales innecesarias.
-
-Si una credencial se publica accidentalmente, debe cambiarse o revocarse de inmediato. Borrarla del archivo no garantiza que desaparezca del historial.
 
 ## Licencia
 
