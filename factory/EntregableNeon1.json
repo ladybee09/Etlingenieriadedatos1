@@ -1,0 +1,16 @@
+{
+	"name": "EntregableNeon1",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "germanywestcentral",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "b2cf16a7-1069-40fa-aaef-dd755ac1327a",
+		"tenantId": "e994072b-523e-4bfe-86e2-442c5e10b244"
+	}
+}

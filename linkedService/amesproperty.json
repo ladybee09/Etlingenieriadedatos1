@@ -1,0 +1,12 @@
+{
+	"name": "amesproperty",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobStorage",
+		"typeProperties": {
+			"connectionString": "DefaultEndpointsProtocol=https;AccountName=neonentregable;EndpointSuffix=core.windows.net;",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQDRDRDY5NERGLTk4RTAtNEE3NC05Mzg4LUM4NkI3NDQxOTQ5Nl8zM2ZlYzMxNS0yOTU3LTQ5ZDQtYTE3MS03YjYyZGQzOWM0OGEiDQp9"
+		}
+	}
+}
