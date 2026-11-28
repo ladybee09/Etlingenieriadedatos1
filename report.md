@@ -392,4 +392,50 @@ El universo de propiedades se define sobre las **2,930 propiedades únicas** ide
 ![Regla de nulos para variable cualitativa Bsmt Cond en transformaciondenulos](docs/Capturas_de_pantalla/nulos_faltantes_1.png)
 ![Regla de nulos para variable numérica GrLivArea en transformaciondenulos](docs/Capturas_de_pantalla/nulos_faltantes_2.png)
 
+### 5.7 Transformaciones opcionales
+
+- **`Neighborhood`:** Se conservan los valores originales de la fuente sin conversión a códigos (decisión de diseño del flujo, sin que ello represente un error de procesamiento).
+- **`Condition`:** Se conservan los valores originales de la fuente sin conversión a códigos.
+- **`Lot Shape`:** Se conservan los valores originales de la fuente sin conversión a códigos.
+
+## 6. Implementación en Azure Data Factory
+
+- **Linked services utilizados (sin parámetros sensibles):** Se emplean `NeonConn` (PostgreSQL en Neon), `MongoConn` (MongoDB Atlas) y `BlobStorage_Conn` (Azure Blob Storage), además de las referencias vinculadas del proyecto (`amesproperty`, `ClientesPostgreSQL`), omitiendo cadenas de conexión, contraseñas o credenciales sensibles.
+- **Datasets de entrada y salida:** Como entradas se utilizan las tablas de PostgreSQL (`amesdbtemp`, `floordetail`, `saleproperty`, `mssubclass`, `mszoning`, `typequality`) y las fuentes de MongoDB/almacenamiento (`bsmt`, `garage`, `misc`, `pool` y sus *datasets* asociados); como salida se emplean los *datasets* CSV (`CSVSalida`, `Salidacsv`, `Salidcsv`) asociados a la salida consolidada.
+- **Pipelines y Data Flows:** En `pipeline/` se encuentran `pipeline1` (`pipeline1.json`) y `pipelineSalidacsv` (`pipelineSalidacsv.json`, con la actividad `Data flowfinal` de tipo `ExecuteDataFlow` sobre `dataflowSalida final` con cómputo `General` de 8 núcleos), mientras que en `dataflow/` se implementa `dataflowSalida final` (con pasos como `aggregateflordetail`, `joinamesdbtemp`, `joinfloordetail`, `selectflordetail`, `joinsaleproperty`, `selectgarage`, `joingarage`, `selectpool`, columnas derivadas y `transformaciondenulos`).
+- **Dependencias entre actividades:** En `pipeline1.json` las actividades parten con `dependsOn: []` según la secuencia definida en el *pipeline*; dentro de `dataflowSalida final`, `floordetail` se agrega por `pid` (`aggregateflordetail`) antes de los cruces con las propiedades para evitar multiplicación de filas (`1:N` a `1:1`) antes de las columnas derivadas y el manejo de nulos.
+- **Transformaciones principales:** Cálculo de área habitable (`GrLivArea`), agregación de habitaciones y baños (`Bedrooms`, `Full Bath`, `Half Bath`), extracción de mes y año de venta (`MoSold`, `YrSold`), sustitución condicional de fecha de remodelación (`YearRemodAdd`), homologación con catálogos y tratamiento de valores ausentes en MongoDB (`'NA'` en cualitativos y `'0'` en numéricos, conservando valores válidos).
+- **Configuración del sink de `salida.csv`:** En `dataflowSalida final`, el *sink* `Receptor` apunta al *dataset* `CSVSalida` (`DelimitedText`), vinculado a `amesproperty` (`AzureBlobStorageLocation`) en el contenedor `amesdata` con el archivo `Salidafinalcsv`, configurado con delimitador de coma (`,`), primera fila como encabezado (`firstRowAsHeader: true`), comillas dobles (`"`) y carácter de escape (`\`).
+- **Forma de ejecución y monitoreo:** [Pendiente de confirmar con los detalles de ejecución/monitoreo de Lady en ADF].
+- **Incidencias y ajustes técnicos:** [Pendiente de confirmar si hubo reintentos, cambios de particiones, ajustes de tipos o errores de conector/expresión resueltos durante la implementación].
+
+
+
+### Evidencias de Azure Data Factory
+
+- <span style="color: red;">[Completar con la explicación de qué representa y qué permite verificar cada captura enlazada en esta sección, distinguiendo el panorama general del flujo y las evidencias legibles de expresiones, agregaciones y uniones].</span>
+
+## 7. Validación de salida.csv
+
+- **Estrategia de validación e interpretación:** La validación se ejecutó mediante el *notebook* `notebooks/validar_salida_ames.ipynb` sobre `salida.csv` (28 pruebas en el detalle y 7 criterios resumidos)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span). La interpretación distingue entre las comprobaciones aprobadas —dimensiones `2930 x 81`, `PID` válido y único, encabezados exactos en `snake_case` sin duplicados ni espacios, reglas de faltantes/nulos, transformaciones obligatorias/opcionales y cardinalidades/valores aprobados en MongoDB— y las diferencias puntuales en estado `ERROR` (`Códigos de calidad derivados de TypeQuality` con diferencias desde `'exter_cond'` y `Valores de bsmt por PID` con diferencias desde `'bsmt_qual'`), registrando abiertamente el estado real observado.
+- **Cantidad de filas y columnas observada:** Se observaron `2,930` filas y `81` columnas (`2930 x 81`), aprobadas en el detalle de pruebas del *notebook*.
+- **Convención de nombres elegida:** Se aplicó `snake_case` (conservando siglas como `PID` en mayúsculas), verificándose encabezados exactos, sin duplicados y sin espacios.
+- **Verificación del orden de los 81 campos:** Se contrastó el archivo contra la especificación de `81` campos (`posición` 1 a 81 en `validar_salida_ames.ipynb`), con dimensiones `2930 x 81` aprobadas.
+- **Unicidad y cobertura de `PID`:** La prueba de `PID` válido y único resultó aprobada sobre las `2,930` filas.
+- **Faltantes y marcadores `'NA'` o `'0'`:** Las comprobaciones de ausencia de nulos (marcadores de faltantes, compatibilidad de tipos y marcadores, y espacios alrededor de valores) resultaron aprobadas en `validar_salida_ames.ipynb`.
+- **Resultados de las transformaciones obligatorias:** Los criterios `4. Transformaciones obligatorias` (incluyendo `Gr Liv Area por fila`) y `5. Transformaciones opcionales` resultaron aprobados en el *notebook*.
+- **Validaciones contra fuentes disponibles:** En MongoDB se aprobaron las cardinalidades y valores por `PID` de `garage`, `pool` y `misc`, así como la cardinalidad de `bsmt` (sin `PID` duplicados en los documentos revisados). En `Códigos de calidad derivados de TypeQuality` (ejemplos de `PID`: `1007100110`, `526301100`, `526302030`, con diferencias desde `'exter_cond'`) y en `Valores de bsmt por PID` (ejemplos de `PID`: `527107210`, `527110080`, `527158020`, con diferencias desde `'bsmt_qual'`) se reportaron diferencias en estado `ERROR`.
+- **Errores encontrados y correcciones realizadas:** Se identificaron en estado `ERROR` las pruebas `Códigos de calidad derivados de TypeQuality` (criterio 6, con ejemplos de `PID` como `1007100110`, `526301100` y `526302030`) y `Valores de bsmt por PID` (criterio 7, con ejemplos de `PID` como `527107210`, `527110080` y `527158020`).
+- **Resultado de la última ejecución del pipeline:** [Completar con el estado de la última ejecución de `pipelineSalidacsv` / `dataflowSalida final` en ADF]
+
+| Verificación | Método | Resultado observado | Estado | Evidencia o corrección |
+|---|---|---|---|---|
+| Cantidad de filas y columnas | `notebooks/validar_salida_ames.ipynb` | `2930 x 81` (`2,930` filas, `81` columnas) | Aprobado | *Detalle de pruebas* (`Carga de salida.csv`, `Dimensiones 2930 x 81`) |
+| Convención de nombres | `notebooks/validar_salida_ames.ipynb` | `snake_case`, sin duplicados ni espacios | Aprobado | *Detalle de pruebas* (`3. Nombres de columnas`) |
+| Orden de los 81 campos | `notebooks/validar_salida_ames.ipynb` | Estructura de `81` campos verificada (`2930 x 81`) | Aprobado | Especificación de 81 campos y *Detalle de pruebas* |
+| Unicidad y cobertura de `PID` | `notebooks/validar_salida_ames.ipynb` | `PID` válido y único en `2,930` filas | Aprobado( | *Detalle de pruebas* (`PID válido y único`) |
+| Faltantes (`'NA'` y `'0'`) | `notebooks/validar_salida_ames.ipynb` | Marcadores, compatibilidad de tipos y espacios validados | Aprobado | *Detalle de pruebas* (`2. Ausencia de nulos`) |
+| Transformaciones obligatorias | `notebooks/validar_salida_ames.ipynb` | Transformaciones obligatorias y opcionales aprobadas (`Gr Liv Area por fila`) | Aprobado | *Resumen* y *Detalle de pruebas* (`4. Transformaciones obligatorias`) |
+| MongoDB (`garage`, `pool`, `misc` y cardinalidad `bsmt`) | `notebooks/validar_salida_ames.ipynb` | Cardinalidades y valores de `garage`, `pool`, `misc` y cardinalidad de `bsmt` aprobados (sin `PID` duplicados) | Aprobado | *Detalle de pruebas* (criterio `7. Extracción de MongoDB`, filas 20–24 y 26–27) |
+| Calidad (`TypeQuality`) y valores de `bsmt` por `PID` | `notebooks/validar_salida_ames.ipynb` | `ERROR` en `Códigos de calidad derivados de TypeQuality` (desde `'exter_cond'`) y `Valores de bsmt por PID` (desde `'bsmt_qual'`) | Error | *Detalle de pruebas* (filas 19 y 25; `ejemplos_PID` registrados); revisar, corregir y reejecutar |
 
