@@ -219,3 +219,50 @@ Como se observa en la muestra, cada inmueble tiene registros separados por nivel
 ![Conteo de filas por tabla en Neon](docs/Capturas_de_pantalla/Pantallazo_conteo_neon.png)
 ![Comprobación de duplicados e integridad referencial en Neon](docs/Capturas_de_pantalla/Pantallazo_duplicados_neon.png)
 ![Ejemplo de relación entre PID y floordetail en Neon](docs/Capturas_de_pantalla/Pantallazo_floordetail_neon.png)
+
+
+### 3.3 MongoDB Atlas
+
+#### `garage`
+- **Campos y tipos observados:** `_id` (`ObjectId` / `$oid`), `PID` (`Int64` / `$numberLong`), `Order` (`$numberLong`), `Garage Type` (`string`), `Garage Yr Blt` (`$numberLong`), `Garage Finish` (`string`), `Garage Cars` (`$numberLong`), `Garage Area` (`$numberLong`), `Garage Qual` (`string`), `Garage Cond` (`string`).
+- **Cantidad de documentos:** 2,773 documentos.
+- **Presencia y tipo de `PID`:** Presente en 2,773/2,773 documentos (100%), tipo entero largo (`$numberLong`).
+- **Duplicados o sin `PID`:** 0 `PID` duplicados y 0 documentos sin `PID`.
+- **Campos opcionales o ausentes:** `Garage Area` (2,772/2,773), `Garage Cars` (2,772/2,773), `Garage Qual` (2,772/2,773), `Garage Cond` (2,772/2,773), `Garage Yr Blt` (2,772/2,773) y `Garage Finish` (2,771/2,773).
+- **Documento ausente vs. campo ausente vs. nulo vs. cero válido:** Si una propiedad no tiene garaje o no quedó registrada en la colección, el documento está ausente (`2,773 / 2,930` propiedades = **94.64%** de cobertura); cuando el documento existe pero no trae cierto atributo, es un campo ausente; un valor nulo (`null`) indica falta de dato explícita; y un `0` válido (por ejemplo en área o puestos) representa medición cero confirmada.
+- **Aporte a la salida:** Atributos estructurales y de capacidad/calidad del garaje asociados al inmueble (`PID`).
+
+![Muestra de estructura de garage en MongoDB](docs/Capturas_de_pantalla/captura_garage.png)
+
+#### `pool`
+- **Campos y tipos observados:** `_id` (`$oid`), `PID` (`$numberLong`), `Pool Area` (`$numberLong`), `Pool QC` (`string`).
+- **Cantidad de documentos:** 13 documentos.
+- **Presencia y tipo de `PID`:** Presente en 13/13 documentos (100%), tipo entero largo (`$numberLong`).
+- **Duplicados o sin `PID`:** 0 `PID` duplicados y 0 documentos sin `PID`.
+- **Campos opcionales o ausentes:** Los 4 campos aparecen en los 13 documentos existentes; sin embargo, la colección en sí es opcional a nivel de propiedad (`13 / 2,930` = **0.44%** de cobertura).
+- **Documento ausente vs. campo ausente vs. nulo vs. cero válido:** La ausencia de documento (`2,917` propiedades sin documento en `pool`) indica que la vivienda no cuenta con piscina registrada en esta colección; un campo ausente o `null` indicaría dato no informado, mientras que `0` en `Pool Area` representaría área nula numérica válida si existiera.
+- **Aporte a la salida:** Área y calidad de piscina (`Pool Area`, `Pool QC`) vinculadas por `PID`.
+
+![Muestra de estructura de pool en MongoDB](docs/Capturas_de_pantalla/captura_pool.png)
+
+#### `bsmt`
+- **Campos y tipos observados:** `_id` (`$oid`), `PID` (`$numberLong`), `Bsmt Qual` (`string`), `Bsmt Cond` (`string`), `Bsmt Exposure` (`string`), `BsmtFin Type 1` (`string`), `BsmtFin SF 1` (`$numberLong`), `BsmtFin Type 2` (`string`), `BsmtFin SF 2` (`$numberLong`), `Bsmt Unf SF` (`$numberLong`), `Total Bsmt SF` (`$numberLong`), `Bsmt Full Bath` (`$numberLong`), `Bsmt Half Bath` (`$numberLong`).
+- **Cantidad de documentos:** 2,851 documentos.
+- **Presencia y tipo de `PID`:** Presente en 2,851/2,851 documentos (100%), tipo entero largo (`$numberLong`).
+- **Duplicados o sin `PID`:** 0 `PID` duplicados y 0 documentos sin `PID`.
+- **Campos opcionales o ausentes:** `Bsmt Cond`, `Bsmt Full Bath`, `Bsmt Half Bath`, `Bsmt Qual`, `Bsmt Unf SF`, `BsmtFin SF 1`, `BsmtFin SF 2`, `BsmtFin Type 1` y `Total Bsmt SF` están en 2,850/2,851; `BsmtFin Type 2` en 2,849/2,851; `Bsmt Exposure` en 2,847/2,851.
+- **Documento ausente vs. campo ausente vs. nulo vs. cero válido:** Documento ausente (`2,851 / 2,930` = **97.30%** de cobertura) implica propiedad sin documento de sótano; campo ausente o `null` implica atributo no presente/no informado; un `0` válido (como `BsmtFin SF 2 = 0` o baños en `0`) indica ausencia de ese subelemento o metraje cero medido.
+- **Aporte a la salida:** Metrajes, acabados, exposición y baños del sótano asociados a `PID`.
+
+![Muestra de estructura de bsmt en MongoDB](docs/Capturas_de_pantalla/captura_bsmt.png)
+
+#### `misc`
+- **Campos y tipos observados:** `_id` (`$oid`), `PID` (`$numberLong`), `Misc Feature` (`string`), `Misc Val` (`$numberLong`).
+- **Cantidad de documentos:** 106 documentos.
+- **Presencia y tipo de `PID`:** Presente en 106/106 documentos (100%), tipo entero largo (`$numberLong`).
+- **Duplicados o sin `PID`:** 0 `PID` duplicados y 0 documentos sin `PID`.
+- **Campos opcionales o ausentes:** `Misc Feature` y `Misc Val` están presentes en 106/106 documentos; a nivel de universo de propiedades es una colección escasa (`106 / 2,930` = **3.62%** de cobertura).
+- **Documento ausente vs. campo ausente vs. nulo vs. cero válido:** Documento ausente indica que la propiedad no tiene características misceláneas adicionales registradas; un `0` en `Misc Val` indicaría valor monetario cero registrado, distinto de un campo ausente o `null`.
+- **Aporte a la salida:** Característica miscelánea (`Misc Feature`) y su valor (`Misc Val`) por `PID`.
+
+![Muestra de estructura de misc en MongoDB](docs/Capturas_de_pantalla/captura_misc.png)
