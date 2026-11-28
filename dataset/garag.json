@@ -1,5 +1,5 @@
 {
-	"name": "garage",
+	"name": "garag",
 	"properties": {
 		"linkedServiceName": {
 			"referenceName": "MongoConn",

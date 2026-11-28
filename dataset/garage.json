@@ -1,5 +1,5 @@
 {
-	"name": "garagecsv",
+	"name": "garage",
 	"properties": {
 		"linkedServiceName": {
 			"referenceName": "amesproperty",

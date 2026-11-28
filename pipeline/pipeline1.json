@@ -120,13 +120,13 @@
 				},
 				"inputs": [
 					{
-						"referenceName": "garage",
+						"referenceName": "garag",
 						"type": "DatasetReference"
 					}
 				],
 				"outputs": [
 					{
-						"referenceName": "garagecsv",
+						"referenceName": "garage",
 						"type": "DatasetReference"
 					}
 				]
