@@ -266,3 +266,49 @@ Como se observa en la muestra, cada inmueble tiene registros separados por nivel
 - **Aporte a la salida:** Característica miscelánea (`Misc Feature`) y su valor (`Misc Val`) por `PID`.
 
 ![Muestra de estructura de misc en MongoDB](docs/Capturas_de_pantalla/captura_misc.png)
+
+### 3.4 Síntesis de la exploración
+
+| Fuente y objeto | Llave | Cardinalidad respecto a PID | Tamaño observado | Problema de calidad | Aporte a la salida |
+|---|---|---|---:|---|---|
+| **CSV: `AmesProperty.csv`** | `PID` | `1:1` | 2,930 filas | Separador irregular / formato de archivo plano; atributos base que deben cruzarse con fuentes externas sin perder filas del universo | Universo maestro de propiedades (`PID`) y atributos generales de lote, ubicación y estilo |
+| **PostgreSQL: `amesdbtemp`** | `pid` (PK) | `1:1` | 2,930 filas | Nulos en atributos opcionales de acabados; 0 duplicados y 0 códigos huérfanos frente a catálogos | Atributos físicos principales, recubrimientos, porches y llaves foráneas de catálogo |
+| **PostgreSQL: `saleproperty`** | `pid` (PK/FK) | `1:1` | 2,930 filas | Ninguno (integridad referencial 100% con `amesdbtemp` y 0 duplicados) | `Sale Date`, `Sale Type`, `Sale Condition` y variable objetivo `saleprice` |
+| **PostgreSQL: `floordetail`** | `(pid, "Floor")` (PK) / `pid` (FK) | `1:N` | 4,182 filas | Granularidad por piso (múltiples filas por `pid`) que duplicaría propiedades si se une directamente sin agregar | Totales consolidados por propiedad: `bedrooms`, `Full Bath` y `Half Bath` |
+| **PostgreSQL: `mssubclass`** | `code` (PK) | `N:1` (catálogo) | 16 filas | Ninguno (0 duplicados y 0 registros sin correspondencia) | Descripción estandarizada de `MS SubClass` |
+| **PostgreSQL: `mszoning`** | `id` (PK) | `N:1` (catálogo) | 8 filas | Ninguno (0 duplicados y 0 registros sin correspondencia) | Descripción estandarizada de `MS Zoning` |
+| **PostgreSQL: `typequality`** | `id` / `code` | `N:1` (catálogo) | 5 filas | Ninguno (catálogo estandarizado de niveles de calidad/condición) | Escalas estandarizadas de calidad y condición física |
+| **MongoDB: `garage`** | `PID` (`$numberLong`) | `1:0..1` | 2,773 docs | Cobertura parcial (`94.64%`, 157 propiedades sin documento) y campos ausentes puntuales (`Garage Finish`, `Garage Yr Blt`, etc.); nombre de llave en mayúscula (`PID`) | Características, capacidad (`Garage Cars`), área (`Garage Area`) y condición del garaje |
+| **MongoDB: `pool`** | `PID` (`$numberLong`) | `1:0..1` | 13 docs | Muy baja cobertura (`0.44%`, 2,917 propiedades sin documento de piscina) | `Pool Area` y `Pool QC` |
+| **MongoDB: `bsmt`** | `PID` (`$numberLong`) | `1:0..1` | 2,851 docs | Cobertura parcial (`97.30%`, 79 propiedades sin documento) y ausencia puntual de `Bsmt Exposure` y `BsmtFin Type 2` | Metrajes, acabados, exposición y baños del sótano |
+| **MongoDB: `misc`** | `PID` (`$numberLong`) | `1:0..1` | 106 docs | Baja cobertura (`3.62%`, 2,824 propiedades sin documento) | `Misc Feature` y `Misc Val` |
+
+#### Hallazgos que modificaron el diseño del ETL
+
+- **Preservación del universo mediante `LEFT JOIN`:** Dado que las colecciones de MongoDB (`garage`, `pool`, `bsmt`, `misc`) tienen cobertura parcial respecto a las 2,930 propiedades (`0.44%` a `97.30%`), el diseño del flujo exige uniones externas por la izquierda (`LEFT JOIN`) tomando como eje los 2,930 `PID` base para evitar descartar viviendas que carecen de piscina, garaje, sótano o características misceláneas.
+- **Pre-agregación obligatoria de `floordetail` (`1:N`):** Al comprobar que `floordetail` contiene 4,182 registros desagregados por piso para 2,930 `pid` únicos, fue necesario agregar previamente por `pid` (`SUM` de habitaciones y baños) antes del cruce principal para mantener la granularidad `1:1` de `salida.csv`.
+- **Homologación de tipos y nombres de llave (`PID` vs. `pid`):** En PostgreSQL la llave se almacena como `pid` (`bigint`) en minúsculas, mientras que en MongoDB figura como `PID` en formato extendido (`$numberLong`), lo que obligó a normalizar el nombre y el tipo entero de la llave antes de ejecutar los cruces.
+- **Tratamiento diferenciado de ausencias y ceros:** Distinguir entre documento ausente en MongoDB (propiedad sin esa instalación), campo ausente/nulo y `0` válido permitió definir reglas explícitas de imputación o valores por defecto sin confundir ausencia estructural con falta de medición.
+
+## 4. Diseño de la integración
+
+El universo de propiedades se define sobre las **2,930 propiedades únicas** identificadas por `PID` (`pid` en PostgreSQL y `PID` en MongoDB Atlas), preservando la granularidad de **una fila por propiedad (`1:1`)** en la salida integrada.
+
+### Preguntas clave del diseño de integración
+
+- **¿Qué fuente determina la lista base de `PID`?** El conjunto base de 2,930 propiedades (`PID` únicos) viene dado por el núcleo de propiedades (`amesdbtemp` / `saleproperty` con 2,930 registros únicos y `AmesProperty.csv` con 2,930 filas), sobre el cual se anclan los atributos complementarios.
+- **¿Qué cardinalidad se encontró antes de cada unión?** Se encontraron relaciones `1:1` entre `amesdbtemp` (2,930) y `saleproperty` (2,930); una relación `1:N` en `floordetail` (4,182 filas para 2,930 `pid` únicos); relaciones `N:1` hacia catálogos (`mssubclass` con 16, `mszoning` con 8 y `typequality` con 5); y relaciones opcionales `1:0..1` (sin duplicados por `PID`) en las colecciones de MongoDB: `garage` (2,773 docs), `bsmt` (2,851 docs), `misc` (106 docs) y `pool` (13 docs).
+- **¿Qué objetos debieron agregarse antes de unirlos?** `floordetail` (4,182 registros por piso) se agrupó previamente por `pid` para consolidar métricas por vivienda (habitaciones, baños completos y medios baños) y evitar duplicar propiedades al unir.
+- **¿Qué tipo de unión se utilizó con cada fuente y por qué?** Se utilizaron uniones por la izquierda (`LEFT JOIN`) sobre `PID` / `pid` (y cruces con catálogos sin pérdida de registros), porque las colecciones de MongoDB (`garage`, `bsmt`, `misc`, `pool`) tienen cobertura parcial frente a las 2,930 propiedades y un `INNER JOIN` habría descartado propiedades válidas sin garaje, sótano, piscina o elementos misceláneos.
+- **¿Cómo se conservaron las propiedades sin registro en `pool`, `garage`, `bsmt` o `misc`?** Mediante `LEFT JOIN` desde el universo base de 2,930 `PID`, conservando todas las propiedades aunque no tengan documento en `garage` (157 sin documento), `bsmt` (79 sin documento), `misc` (2,824 sin documento) o `pool` (2,917 sin documento), tratando la ausencia de documento de forma distinta a un campo faltante o un cero válido.
+- **¿Cómo se comprobó que ninguna unión multiplicara propiedades?** Se verificó que `amesdbtemp` y `saleproperty` tuvieran 0 duplicados en `pid`, que `floordetail` quedara agregado a 1 fila por `pid` antes del cruce, que cada colección de MongoDB tuviera 0 `PID` duplicados, y que el conteo total de filas tras cada unión se mantuviera en 2,930.
+- **¿Cómo se comprobó que ninguna unión eliminara propiedades esperadas?** Se comparó el conjunto de `PID` únicos antes y después de cada paso (`2,930` `PID` únicos conservados) y se validó la correspondencia referencial (`0` `pid` huérfanos en tablas relacionales y cobertura exacta de `2,773`, `13`, `2,851` y `106` `PID` en MongoDB).
+
+### Tabla de decisiones del flujo de integración
+
+| Paso | Entrada izquierda | Entrada derecha | Preparación previa | Tipo de unión | Llave | Filas antes y después | Justificación |
+|---|---|---|---|---|---|---|---|
+| 1 | Universo base (`2,930` `PID`) | `saleproperty` (`2,930`) | Validación de llave única `pid` (`0` duplicados) | `LEFT JOIN` (`1:1`) | `PID` = `pid` | `2,930` -> `2,930` | Incorpora atributos de venta manteniendo correspondencia `1:1`[span_23](start_span)[span_23](end_span)[span_24](start_span)[span_24](end_span). |
+| 2 | Resultado paso 1 (`2,930`) | `floordetail` (`4,182`) | Agregación por `pid` (totales de habitaciones y baños) | `LEFT JOIN` (`1:1` tras agregar) | `PID` = `pid` | `2,930` -> `2,930` | Evita multiplicar filas por piso (`1:N`) y aporta totales por inmueble[span_25](start_span)[span_25](end_span)[span_26](start_span)[span_26](end_span). |
+| 3 | Resultado paso 2 (`2,930`) | Catálogos (`mssubclass`, `mszoning`, `typequality`) | Validación de códigos y llaves (`0` huérfanos) | `LEFT JOIN` (`N:1`) | Código / ID | `2,930` -> `2,930` | Añade descripciones estandarizadas sin perder filas[span_27](start_span)[span_27](end_span)[span_28](start_span)[span_28](end_span). |
+| 4 | Resultado paso 3 (`2,930`) | `garage` (`2,773`), `bsmt` (`2,851`), `misc` (`106`), `pool` (`13`) | Normalización de `PID` (`$numberLong` a entero) y validación de `0` duplicados | `LEFT JOIN` (`1:0..1`) | `PID` | `2,930` -> `2,930` | Conserva propiedades sin esos elementos y evita descartar registros por cobertura parcial[span_29](start_span)[span_29](end_span)[span_30](start_span)[span_30](end_span). |
