@@ -35,7 +35,7 @@ El archivo final esta guardado como `out/salida.csv`. Entre las comprobaciones p
 - una fila por propiedad;
 - 81 campos en el orden solicitado;
 - unicidad y cobertura de `PID`;
-- uso de camel case, snake case o kebab case, sin espacios;
+- uso de `snake_case`;
 - conservación de `PID`, `MS` y `QC` en mayúsculas;
 - uso de `NA` y `0` como únicos marcadores permitidos para valores ausentes, según corresponda;
 - aplicación y validación de las transformaciones obligatorias.
@@ -76,7 +76,8 @@ Para reducir conflictos durante el proyecto:
 2. Se sincronizó el repositorio antes de comenzar;
 3. Se evitó que dos personas modificaran simultáneamente el mismo archivo;
 4. Se revisaron los cambios en GitHub Desktop antes de guardarlos;
-5. Se publicaron los cambios avisos al equipo al terminar.
+5. Se publicaron los cambios y se avisó al equipo al terminar.
+
 
 ## Seguridad
 
